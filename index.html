@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>추억의 허남준 뽑기!</title>
+<style>
+:root{color-scheme:light;--ink:#312b2a;--paper:#fffdf4;--pink:#ff9494;--gold:#faff71}
+*{box-sizing:border-box}
+html{background:#171717}
+body{margin:0;min-height:100vh;background:#171717;color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{width:100%;padding:0 12px 28px}
+.poster-wrap{position:relative;width:min(100%,860px);margin:0 auto;line-height:0;isolation:isolate}
+.poster{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.ticket{position:absolute;z-index:1;display:block;overflow:hidden;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation;line-height:1.15}
+.ticket:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:3}
+.ticket:active:not(:disabled){transform:scale(.975)}
+.ticket:disabled{cursor:default}
+.ticket[aria-pressed="true"]{z-index:2}
+.result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 7px;text-align:center;line-height:1.12;background:linear-gradient(145deg,#fffdf3,#f5e7c7);border:1px solid #8b7045;box-shadow:inset 0 0 0 2px #fff9e9;visibility:hidden;transform:scale(.82);opacity:0}
+.ticket.revealed .result{visibility:visible;opacity:1;transform:scale(1)}.ticket.reveal-fresh .result{animation:result-appear .24s ease-out both}
+.result-rank{font-family:"Malgun Gothic",sans-serif;font-size:clamp(12px,2vw,18px);font-weight:900;letter-spacing:-.06em;text-shadow:0 1px #ffffffb0}
+.result-prize{font-size:clamp(9px,1.45vw,13px);font-weight:900;overflow-wrap:anywhere}
+.result-message{font-size:clamp(8px,1.15vw,11px);font-weight:800;line-height:1.2;text-shadow:0 1px #ffffffa8}
+.result-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:#171313b8;backdrop-filter:blur(4px);animation:overlay-in .18s ease-out both;cursor:pointer}
+.result-overlay[hidden]{display:none}
+.result-modal{position:relative;width:min(88vw,480px);min-height:240px;padding:28px 25px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border:5px solid #dbaf4b;border-radius:20px;background:linear-gradient(145deg,#fffdf4,#f5e8c8);color:#302820;box-shadow:0 18px 55px #0008,inset 0 0 0 4px #fff9e7;font:inherit;text-align:center;cursor:pointer;animation:modal-pop .32s cubic-bezier(.2,.85,.25,1.12) both}
+.result-modal:focus-visible{outline:4px solid white;outline-offset:5px}
+.modal-rank{font-size:clamp(28px,7vw,42px);font-weight:1000;line-height:1;text-shadow:0 2px #ffffffb0}
+.modal-prize{font-size:clamp(21px,5vw,30px);font-weight:900;line-height:1.2}
+.modal-message{max-width:34ch;font-size:clamp(16px,3.7vw,21px);font-weight:800;line-height:1.5}
+.modal-hint{margin-top:8px;padding:7px 13px;border-radius:999px;background:#ffffffa8;color:#625442;font-size:14px;font-weight:800}
+.result-overlay[data-rank="1등"] .result-modal{border-color:#ce861d;background:linear-gradient(145deg,#fff7ca,#ffd959)}.result-overlay[data-rank="1등"] .modal-rank{color:#b54b14}
+.result-overlay[data-rank="2등"] .result-modal{border-color:#7864b0;background:linear-gradient(145deg,#f7f3ff,#d5c7ff)}.result-overlay[data-rank="2등"] .modal-rank{color:#594392}
+.result-overlay[data-rank="3등"] .result-modal{border-color:#5597a0;background:linear-gradient(145deg,#f0fcff,#b3e9ef)}.result-overlay[data-rank="3등"] .modal-rank{color:#34737c}
+@keyframes overlay-in{from{opacity:0}to{opacity:1}}@keyframes modal-pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(max-width:520px){.result-modal{min-height:210px;padding:24px 18px 18px;border-width:4px}.modal-hint{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.result-overlay,.result-modal{animation:none}}.ticket[data-rank="1등"] .result{background:linear-gradient(145deg,#fff3b8,#ffd95c);border:2px solid #c98400;box-shadow:inset 0 0 0 2px #fff9df,0 2px 6px #a96b0070}
+.ticket[data-rank="1등"] .result-rank{color:#bb4c15}
+.ticket[data-rank="2등"] .result{background:linear-gradient(145deg,#f3f0ff,#d6c7ff);border:2px solid #7864b0}
+.ticket[data-rank="2등"] .result-rank{color:#5b4698}
+.ticket[data-rank="3등"] .result{background:linear-gradient(145deg,#e8fbff,#aee7ee);border:2px solid #5296a0}
+.ticket[data-rank="3등"] .result-rank{color:#34737c}
+.tear-sheet{position:absolute;inset:-1px;z-index:2;pointer-events:none;background:linear-gradient(160deg,#fbff73 0%,#f6f56a 70%,#eee55c 100%);clip-path:polygon(0 0,100% 0,100% 100%,91% 92%,82% 99%,72% 91%,62% 100%,52% 92%,42% 99%,31% 91%,21% 100%,11% 92%,0 100%);transform-origin:0 100%;filter:drop-shadow(0 0 0 transparent)}
+.tear-sheet:before{content:"";position:absolute;top:-1px;right:-1px;width:23%;height:28%;background:linear-gradient(135deg,#fffbc1,#e7e18a);clip-path:polygon(0 0,100% 100%,0 100%);opacity:0;filter:drop-shadow(-2px 2px 2px #7b681f80)}
+.ticket.tearing .tear-sheet{display:block;animation:paper-tear .86s cubic-bezier(.52,.02,.7,.43) forwards}
+.ticket.tearing .tear-sheet:before{animation:corner-fold .86s ease-out forwards}
+.ticket.opened .tear-sheet{display:none}
+.status{width:min(100%,860px);margin:12px auto 0;padding:11px 15px;border:1px solid #444;border-radius:10px;background:#262424;color:#fff;text-align:center;font-size:clamp(14px,2.5vw,18px);line-height:1.5}
+.status strong{color:#faff71}
+.summary{display:none;margin-top:5px;color:#d8d2d0;font-size:.88em}
+.status.done .summary{display:block}
+.burst-effect{position:absolute;z-index:8;width:0;height:0;pointer-events:none}.burst-ring{position:absolute;left:0;top:0;width:18px;height:18px;border:3px solid #fff6a0;border-radius:50%;transform:translate(-50%,-50%);animation:ring-burst .72s ease-out forwards}.burst-particle{position:absolute;left:0;top:0;display:grid;place-items:center;width:14px;height:14px;color:var(--burst-color);font-size:18px;font-weight:900;text-shadow:0 1px 2px #533a2550;animation:particle-burst .88s cubic-bezier(.16,.72,.2,1) forwards}
+@keyframes paper-tear{0%{transform:translate(0,0) rotate(0) scale(1);filter:drop-shadow(0 1px 0 #aa943f)}12%{transform:translate(-1%,-4%) rotate(-2deg) scale(1.02,1.04);filter:drop-shadow(-3px 4px 3px #4c3b1c90)}45%{transform:translate(8%,34%) rotate(7deg) scale(.98,1.01);filter:drop-shadow(-5px 7px 5px #35281780)}100%{transform:translate(32%,122%) rotate(19deg) scale(.88,.93);filter:drop-shadow(-7px 8px 5px #35281770)}}
+@keyframes corner-fold{0%,8%{opacity:0}18%,100%{opacity:.95}}
+@keyframes result-appear{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring-burst{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(5.5)}}@keyframes particle-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(0)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(18deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.25) rotate(var(--spin))}}
+@media(max-width:520px){main{padding:0 5px 18px}.status{margin-top:8px;padding:9px 8px}.ticket:focus-visible{outline-width:2px}}
+@media(prefers-reduced-motion:reduce){.ticket.tearing .tear-sheet{animation-duration:.15s}.ticket.tearing .tear-sheet:before{animation-duration:.15s}.ticket.reveal-fresh .result{animation-duration:.15s}.burst-effect{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="poster-wrap" id="posterWrap" aria-label="추억의 허남준 뽑기판">
+    <img class="poster" src="assets/namjun-lucky-draw.png" alt="추억의 허남준 뽑기 포스터. 노란색 뽑기 칸 24개가 4열 6행으로 놓여 있습니다." draggable="false">
+    <div id="tickets" aria-label="뽑기 티켓 24장"></div>
+  </section>
+  <div class="result-overlay" id="resultOverlay" hidden role="dialog" aria-modal="true" aria-label="뽑기 결과">
+    <button class="result-modal" id="closeResult" type="button" aria-label="결과를 확인했습니다. 한 번 더 눌러 닫기">
+      <span class="modal-rank" id="modalRank"></span><span class="modal-prize" id="modalPrize"></span><span class="modal-message" id="modalMessage"></span><span class="modal-hint">한 번 더 누르면 닫혀요</span>
+    </button>
+  </div>  <div class="status" id="status" aria-live="polite"><span id="remaining"></span><div class="summary" id="summary"></div></div>
+</main>
+<script>
+// 실물 당첨 상품 수량에 맞춰 count를 수정하세요. 나머지는 꽝으로 자동 배정합니다.
+const PRIZE_STOCK = [
+  { rank: "1등", prize: "수제 스탬프 + 쉐이커", count: 1, message: "축하합니다! 오늘의 행운을 독차지했어요!" },
+  { rank: "2등", prize: "쉐이커", count: 1, message: "2등! 쉐이커 당첨!" },
+  { rank: "3등", prize: "수제 스탬프", count: 1, message: "3등! 수제 스탬프 당첨!" },
+  { rank: "4등", prize: "문방구 간식", count: 4, message: "4등! 문방구 간식 당첨!" },
+];
+const MISS_MESSAGES = [
+  "꽝! 허남준 미소에 이미 당첨됐어요.",
+  "꽝! 그래도 오늘의 주인공은 당신!",
+  "꽝! 산타 허남준이 다음 행운을 챙기는 중!",
+  "꽝! 허남준 응원은 언제나 대박입니다.",
+  "꽝! 행운은 잠시 숨바꼭질 중이에요.",
+  "꽝! 허남준이 박수 쳐주는 중이에요. 짝짝!"
+];
+
+const TICKET_COUNT = 24;
+const TICKET_BOXES = [
+  {x:8.875,y:31.303,w:16.375,h:5.904}, {x:30,y:31.303,w:16.375,h:5.904}, {x:51.125,y:31.303,w:16.5,h:5.904}, {x:72.25,y:31.303,w:16.5,h:5.904},
+  {x:8.875,y:39.925,w:16.375,h:5.904}, {x:30,y:39.925,w:16.375,h:5.904}, {x:51.125,y:39.925,w:16.5,h:5.904}, {x:72.25,y:39.925,w:16.5,h:5.904},
+  {x:8.875,y:48.641,w:16.375,h:5.904}, {x:30,y:48.641,w:16.375,h:5.904}, {x:51.125,y:48.641,w:16.5,h:5.904}, {x:72.25,y:48.641,w:16.5,h:5.904},
+  {x:8.875,y:57.263,w:16.375,h:5.904}, {x:30,y:57.263,w:16.375,h:5.904}, {x:51.125,y:57.263,w:16.5,h:5.904}, {x:72.25,y:57.263,w:16.5,h:5.904},
+  {x:8.875,y:65.978,w:16.375,h:5.904}, {x:30,y:65.978,w:16.375,h:5.904}, {x:51.125,y:65.978,w:16.5,h:5.904}, {x:72.25,y:65.978,w:16.5,h:5.904},
+  {x:8.875,y:74.602,w:16.375,h:5.904}, {x:30,y:74.602,w:16.375,h:5.904}, {x:51.125,y:74.602,w:16.5,h:5.904}, {x:72.25,y:74.602,w:16.5,h:5.904}
+];
+const $ = (selector) => document.querySelector(selector);
+const shuffle = (items) => { const result = [...items]; for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];} return result; };
+function makeTickets(){
+  const prizes=PRIZE_STOCK.flatMap(item=>Array.from({length:item.count},()=>({...item})));
+  if(prizes.length>TICKET_COUNT) throw new Error(`PRIZE_STOCK has ${prizes.length} prizes for ${TICKET_COUNT} tickets`);
+  const missCount=TICKET_COUNT-prizes.length;
+  for(let i=0;i<missCount;i++)prizes.push({rank:"꽝",prize:"다음 기회에!",message:MISS_MESSAGES[i%MISS_MESSAGES.length]});
+  return shuffle(prizes).map((item,index)=>({...item,id:index}));
+}
+// The draw resets on every page load; results stay stable until the page is reloaded.
+let state={tickets:makeTickets(),opened:Array(TICKET_COUNT).fill(false)};
+
+function showMessage(item){return item.rank==="꽝"?MISS_MESSAGES[item.id%MISS_MESSAGES.length]:item.message;}
+let audioContext=null;
+function playPrizeSound(rank){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  try{
+    if(!audioContext)audioContext=new Audio();
+    if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+    const number=Number(rank[0]);
+    const patterns={1:[660,880,1180,1560,1980],2:[523,740,1046],3:[440,587,880]};
+    const notes=patterns[number]||[];
+    const start=audioContext.currentTime+.82;
+    const pop=audioContext.createOscillator();const popGain=audioContext.createGain();
+    pop.type="sine";pop.frequency.setValueAtTime(number===1?190:140,start);pop.frequency.exponentialRampToValueAtTime(48,start+.13);
+    popGain.gain.setValueAtTime(.2,start);popGain.gain.exponentialRampToValueAtTime(.001,start+.15);
+    pop.connect(popGain);popGain.connect(audioContext.destination);pop.start(start);pop.stop(start+.16);
+    notes.forEach((frequency,index)=>{
+      const when=start+.06+index*(number===1 ? 0.105 : 0.14);const osc=audioContext.createOscillator();const gain=audioContext.createGain();
+      osc.type=number===1?"triangle":"sine";osc.frequency.setValueAtTime(frequency,when);
+      gain.gain.setValueAtTime(.001,when);gain.gain.exponentialRampToValueAtTime(number===1 ? 0.12 : 0.09,when+.025);gain.gain.exponentialRampToValueAtTime(.001,when+(number===1 ? 0.28 : 0.2));
+      osc.connect(gain);gain.connect(audioContext.destination);osc.start(when);osc.stop(when+(number===1 ? 0.3 : 0.22));
+    });
+  }catch{}
+}
+function burstPrize(button,rank){
+  const stage=$("#posterWrap");const rect=button.getBoundingClientRect();const base=stage.getBoundingClientRect();
+  const effect=document.createElement("span");effect.className="burst-effect";effect.setAttribute("aria-hidden","true");
+  effect.style.left=`${rect.left-base.left+rect.width/2}px`;effect.style.top=`${rect.top-base.top+rect.height/2}px`;
+  const palette={1:["#ffcf33","#fff7b0","#ff7894","#ffffff"],2:["#b9a5ff","#72d7ef","#fff0a0","#ffffff"],3:["#ff8c78","#ffe174","#8de0dd","#ffffff"]}[Number(rank[0])];
+  const count=Number(rank[0])===1?28:Number(rank[0])===2?22:17;
+  const ring=document.createElement("span");ring.className="burst-ring";effect.append(ring);
+  for(let i=0;i<count;i++){
+    const particle=document.createElement("span");particle.className="burst-particle";particle.textContent=i%4===0?"✦":i%4===1?"✧":"✴";
+    const angle=(Math.PI*2*i/count)+(Math.random()-.5)*.2;const distance=48+Math.random()*82;
+    particle.style.setProperty("--dx",`${Math.cos(angle)*distance}px`);particle.style.setProperty("--dy",`${Math.sin(angle)*distance}px`);particle.style.setProperty("--spin",`${Math.round(Math.random()*260-130)}deg`);particle.style.setProperty("--burst-color",palette[i%palette.length]);
+    effect.append(particle);
+  }
+  stage.append(effect);window.setTimeout(()=>effect.remove(),1000);
+}
+let lastResultButton=null;
+function openResultOverlay(item,button){
+  lastResultButton=button;
+  const overlay=$("#resultOverlay");overlay.dataset.rank=item.rank;overlay.hidden=false;
+  $("#modalRank").textContent=item.rank==="꽝"?"꽝!":`${item.rank}!`;
+  $("#modalPrize").textContent=item.prize;
+  $("#modalMessage").textContent=showMessage(item);
+  $("#closeResult").focus();
+}
+function closeResultOverlay(){
+  const overlay=$("#resultOverlay");if(overlay.hidden)return;
+  overlay.hidden=true;
+  if(lastResultButton)lastResultButton.focus();
+}
+$("#closeResult").addEventListener("click",closeResultOverlay);
+$("#resultOverlay").addEventListener("click",closeResultOverlay);
+function updateProgress(){
+  const remaining=state.opened.filter(open=>!open).length;
+  $("#remaining").innerHTML=remaining===0?"오늘의 티켓을 모두 열었어요! 🎉":`남은 티켓 <strong>${remaining}</strong>장 · 한 사람씩 세 장씩 뽑아보세요`;
+  $("#status").classList.toggle("done",remaining===0);
+  if(remaining===0){const wins=state.tickets.filter((item,index)=>state.opened[index]&&item.rank!=="꽝").length;$("#summary").textContent=`전체 24장을 모두 공개했습니다. 당첨 티켓 ${wins}장!`;}
+}
+function revealTicket(index){
+  if(state.opened[index])return;
+  const button=$("#tickets").children[index];const item=state.tickets[index];
+  if(!button)return;
+  state.opened[index]=true;
+  button.disabled=true;button.setAttribute("aria-pressed","true");button.setAttribute("aria-label",`티켓 ${index+1}: ${item.rank}, ${item.prize}`);
+  button.classList.add("opened","tearing");
+  if(["1등","2등","3등"].includes(item.rank))playPrizeSound(item.rank);
+  updateProgress();
+  window.setTimeout(()=>{
+    button.classList.remove("tearing");button.classList.add("revealed","reveal-fresh");window.setTimeout(()=>button.classList.remove("reveal-fresh"),320);
+    if(["1등","2등","3등"].includes(item.rank))burstPrize(button,item.rank);
+    openResultOverlay(item,button);
+  },880);
+}
+function render(){
+  const root=$("#tickets");root.innerHTML="";
+  state.tickets.forEach((item,index)=>{
+    const box=TICKET_BOXES[index];const button=document.createElement("button");
+    button.type="button";button.className="ticket";button.style.left=`${box.x}%`;button.style.top=`${box.y}%`;button.style.width=`${box.w}%`;button.style.height=`${box.h}%`;
+    button.dataset.rank=item.rank;button.disabled=state.opened[index];button.setAttribute("aria-pressed",String(state.opened[index]));
+    button.setAttribute("aria-label",state.opened[index]?`티켓 ${index+1}: ${item.rank}, ${item.prize}`:`티켓 ${index+1} 열기`);
+    if(state.opened[index])button.classList.add("opened","revealed");
+    const result=document.createElement("span");result.className="result";
+    const rank=document.createElement("span");rank.className="result-rank";rank.textContent=item.rank==="꽝"?"꽝!":`${item.rank}!`;
+    const prize=document.createElement("span");prize.className="result-prize";prize.textContent=item.prize;
+    const message=document.createElement("span");message.className="result-message";message.textContent=showMessage(item);
+    result.append(rank,prize,message);button.append(result);
+    if(!state.opened[index]){const sheet=document.createElement("span");sheet.className="tear-sheet";sheet.setAttribute("aria-hidden","true");button.append(sheet);button.addEventListener("click",()=>revealTicket(index),{once:true});}
+    root.append(button);
+  });
+  updateProgress();
+}
+state.tickets=Array.isArray(state.tickets)&&state.tickets.length===TICKET_COUNT?state.tickets:makeTickets();
+if(!Array.isArray(state.opened)||state.opened.length!==TICKET_COUNT)state.opened=Array(TICKET_COUNT).fill(false);
+render();</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
