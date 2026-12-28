@@ -31,6 +31,11 @@ main{width:100%;padding:0 12px 28px}
 .modal-prize{font-size:clamp(21px,5vw,30px);font-weight:900;line-height:1.2}
 .modal-message{max-width:34ch;font-size:clamp(16px,3.7vw,21px);font-weight:800;line-height:1.5}
 .modal-hint{margin-top:8px;padding:7px 13px;border-radius:999px;background:#ffffffa8;color:#625442;font-size:14px;font-weight:800}
+.special-video-modal{width:min(92vw,560px);padding:18px;gap:12px}
+.special-video-modal[hidden]{display:none}
+.special-video-modal video{display:block;width:100%;max-height:60vh;border-radius:12px;background:#171313}
+.special-video-caption{font-size:clamp(21px,5vw,30px);font-weight:1000;line-height:1.25;color:#a33d55}
+.special-video-close{padding:8px 15px;border:0;border-radius:999px;background:#fff5d5;color:#51412e;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .result-overlay[data-rank="1등"] .result-modal{border-color:#ce861d;background:linear-gradient(145deg,#fff7ca,#ffd959)}.result-overlay[data-rank="1등"] .modal-rank{color:#b54b14}
 .result-overlay[data-rank="2등"] .result-modal{border-color:#7864b0;background:linear-gradient(145deg,#f7f3ff,#d5c7ff)}.result-overlay[data-rank="2등"] .modal-rank{color:#594392}
 .result-overlay[data-rank="3등"] .result-modal{border-color:#5597a0;background:linear-gradient(145deg,#f0fcff,#b3e9ef)}.result-overlay[data-rank="3등"] .modal-rank{color:#34737c}
@@ -70,6 +75,11 @@ main{width:100%;padding:0 12px 28px}
     <button class="result-modal" id="closeResult" type="button" aria-label="결과를 확인했습니다. 한 번 더 눌러 닫기">
       <span class="modal-rank" id="modalRank"></span><span class="modal-prize" id="modalPrize"></span><span class="modal-message" id="modalMessage"></span><span class="modal-hint">한 번 더 누르면 닫혀요</span>
     </button>
+    <section class="result-modal special-video-modal" id="specialVideoModal" hidden aria-label="특별상 영상">
+      <video id="specialVideo" src="assets/namjun-special.mp4" controls playsinline preload="metadata"></video>
+      <div class="special-video-caption">오광태의 사랑을 드립니다</div>
+      <button class="special-video-close" id="closeSpecialVideo" type="button">결과판으로 돌아가기</button>
+    </section>
   </div>  <div class="status" id="status" aria-live="polite"><span id="remaining"></span><div class="summary" id="summary"></div></div>
 </main>
 <script>
@@ -79,6 +89,7 @@ const PRIZE_STOCK = [
   { rank: "2등", prize: "쉐이커", count: 1, message: "2등! 쉐이커 당첨!" },
   { rank: "3등", prize: "수제 스탬프", count: 1, message: "3등! 수제 스탬프 당첨!" },
   { rank: "4등", prize: "문방구 간식", count: 4, message: "4등! 문방구 간식 당첨!" },
+  { rank: "특별상", prize: "특별상", count: 1, message: "당신의 최애 필모캐 대사를 따라하기!" },
 ];
 const MISS_MESSAGES = [
   "꽝! 허남준 미소에 이미 당첨됐어요.",
@@ -150,20 +161,36 @@ function burstPrize(button,rank){
   stage.append(effect);window.setTimeout(()=>effect.remove(),1000);
 }
 let lastResultButton=null;
+let currentOverlayItem=null;
+let specialVideoShown=false;
 function openResultOverlay(item,button){
   lastResultButton=button;
+  currentOverlayItem=item;specialVideoShown=false;
   const overlay=$("#resultOverlay");overlay.dataset.rank=item.rank;overlay.hidden=false;
+  $("#specialVideoModal").hidden=true;$("#closeResult").hidden=false;
   $("#modalRank").textContent=item.rank==="꽝"?"꽝!":`${item.rank}!`;
   $("#modalPrize").textContent=item.prize;
   $("#modalMessage").textContent=showMessage(item);
   $("#closeResult").focus();
 }
+function showSpecialVideo(){
+  specialVideoShown=true;$("#closeResult").hidden=true;$("#specialVideoModal").hidden=false;
+  const video=$("#specialVideo");video.currentTime=0;video.play().catch(()=>{});
+  $("#closeSpecialVideo").focus();
+}
 function closeResultOverlay(){
   const overlay=$("#resultOverlay");if(overlay.hidden)return;
+  const video=$("#specialVideo");video.pause();video.currentTime=0;
+  $("#specialVideoModal").hidden=true;$("#closeResult").hidden=false;
   overlay.hidden=true;
   if(lastResultButton)lastResultButton.focus();
 }
-$("#closeResult").addEventListener("click",closeResultOverlay);
+$("#closeResult").addEventListener("click",(event)=>{
+  event.stopPropagation();
+  if(currentOverlayItem?.rank==="특별상"&&!specialVideoShown){showSpecialVideo();return;}
+  closeResultOverlay();
+});
+$("#closeSpecialVideo").addEventListener("click",(event)=>{event.stopPropagation();closeResultOverlay();});
 $("#resultOverlay").addEventListener("click",closeResultOverlay);
 function updateProgress(){
   const remaining=state.opened.filter(open=>!open).length;
