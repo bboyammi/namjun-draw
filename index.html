@@ -104,7 +104,7 @@ function makeTickets(){
   const prizes=PRIZE_STOCK.flatMap(item=>Array.from({length:item.count},()=>({...item})));
   if(prizes.length>TICKET_COUNT) throw new Error(`PRIZE_STOCK has ${prizes.length} prizes for ${TICKET_COUNT} tickets`);
   const missCount=TICKET_COUNT-prizes.length;
-  for(let i=0;i<missCount;i++)prizes.push({rank:"꽝",prize:"다음 기회에!",message:MISS_MESSAGES[i%MISS_MESSAGES.length]});
+  for(let i=0;i<missCount;i++)prizes.push({rank:"꽝",prize:"허남준 계속 응원!",message:MISS_MESSAGES[i%MISS_MESSAGES.length]});
   return shuffle(prizes).map((item,index)=>({...item,id:index}));
 }
 // The draw resets on every page load; results stay stable until the page is reloaded.
