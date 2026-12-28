@@ -136,7 +136,11 @@ function makeTickets(){
 // The draw resets on every page load; results stay stable until the page is reloaded.
 let state={tickets:makeTickets(),opened:Array(TICKET_COUNT).fill(false)};
 
-function showMessage(item){return item.rank==="꽝"?MISS_MESSAGES[item.id%MISS_MESSAGES.length]:item.message;}
+function showMessage(item){
+  if(item.rank!=="꽝")return item.message;
+  if(item.video)return `${item.video.caption.replace(/\s*❤️\s*$/u,"")}의 사랑을 받았습니다!`;
+  return MISS_MESSAGES[item.id%MISS_MESSAGES.length];
+}
 let audioContext=null;
 function playPrizeSound(rank){
   const Audio=window.AudioContext||window.webkitAudioContext;
