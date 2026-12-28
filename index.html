@@ -73,7 +73,7 @@ main{width:100%;padding:0 12px 28px}
   </section>
   <div class="result-overlay" id="resultOverlay" hidden role="dialog" aria-modal="true" aria-label="뽑기 결과">
     <button class="result-modal" id="closeResult" type="button" aria-label="결과를 확인했습니다. 한 번 더 눌러 닫기">
-      <span class="modal-rank" id="modalRank"></span><span class="modal-prize" id="modalPrize"></span><span class="modal-message" id="modalMessage"></span><span class="modal-hint">한 번 더 누르면 닫혀요</span>
+      <span class="modal-rank" id="modalRank"></span><span class="modal-prize" id="modalPrize"></span><span class="modal-message" id="modalMessage"></span><span class="modal-hint" id="modalHint">한 번 더 누르면 닫혀요</span>
     </button>
     <section class="result-modal special-video-modal" id="specialVideoModal" hidden aria-label="특별상 영상">
       <video id="specialVideo" src="assets/namjun-special.mp4" controls playsinline preload="metadata"></video>
@@ -171,6 +171,7 @@ function openResultOverlay(item,button){
   $("#modalRank").textContent=item.rank==="꽝"?"꽝!":`${item.rank}!`;
   $("#modalPrize").textContent=item.prize;
   $("#modalMessage").textContent=showMessage(item);
+  $("#modalHint").textContent=item.rank==="특별상"?"한 번 더 누르면 영상이 나와요":"한 번 더 누르면 닫혀요";
   $("#closeResult").focus();
 }
 function showSpecialVideo(){
@@ -191,6 +192,7 @@ $("#closeResult").addEventListener("click",(event)=>{
   closeResultOverlay();
 });
 $("#closeSpecialVideo").addEventListener("click",(event)=>{event.stopPropagation();closeResultOverlay();});
+$("#specialVideoModal").addEventListener("click",(event)=>event.stopPropagation());
 $("#resultOverlay").addEventListener("click",closeResultOverlay);
 function updateProgress(){
   const remaining=state.opened.filter(open=>!open).length;
