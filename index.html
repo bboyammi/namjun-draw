@@ -79,8 +79,8 @@ main{width:100%;padding:0 12px 28px}
       <span class="modal-rank" id="modalRank"></span><span class="modal-prize" id="modalPrize"></span><span class="modal-message" id="modalMessage"></span><span class="modal-hint" id="modalHint">한 번 더 누르면 닫혀요</span>
     </button>
     <section class="result-modal special-video-modal" id="specialVideoModal" hidden aria-label="특별상 영상">
-      <video id="specialVideo" src="assets/namjun-special.mp4" controls playsinline preload="metadata"></video>
-      <div class="special-video-caption">오광태의 사랑을 드립니다 ❤️</div>
+      <video id="specialVideo" controls playsinline preload="metadata"></video>
+      <div class="special-video-caption" id="specialVideoCaption"></div>
       <button class="special-video-close" id="closeSpecialVideo" type="button">결과판으로 돌아가기</button>
     </section>
   </div>  <div class="status" id="status" aria-live="polite"><div class="status-main"><span id="remaining"></span><a class="music-shortcut" href="https://youtu.be/Jb06hw0VY0E?si=LUnHcAnbfwUXjK5k" target="_blank" rel="noopener noreferrer" aria-label="YouTube에서 배경음 열기, 새 탭">🎵 배경음 바로가기 ↗</a></div><div class="summary" id="summary"></div></div>
@@ -92,7 +92,13 @@ const PRIZE_STOCK = [
   { rank: "2등", prize: "쉐이커", count: 1, message: "2등! 쉐이커 당첨!" },
   { rank: "3등", prize: "수제 스탬프", count: 1, message: "3등! 수제 스탬프 당첨!" },
   { rank: "4등", prize: "문방구 간식", count: 4, message: "4등! 문방구 간식 당첨!" },
-  { rank: "특별상", prize: "특별상", count: 1, message: "당신의 최애 필모캐 대사를 따라하기!" },
+  { rank: "특별상", prize: "특별상", count: 1, message: "당신의 최애 필모캐 대사를 따라하기!", video: { sources: ["assets/namjun-special.mp4"], caption: "오광태의 사랑을 드립니다 ❤️" } },
+];
+const MISS_VIDEOS = [
+  { sources: ["assets/miss-hanjaepil.mp4"], caption: "한재필" },
+  { sources: ["assets/miss-jeongsungu.mp4"], caption: "정순구" },
+  { sources: ["assets/miss-hamyeongjin-1.bin", "assets/miss-hamyeongjin-2.bin", "assets/miss-hamyeongjin-3.bin"], caption: "하명진" },
+  { sources: ["assets/miss-kimsanghyeok-1.bin", "assets/miss-kimsanghyeok-2.bin", "assets/miss-kimsanghyeok-3.bin", "assets/miss-kimsanghyeok-4.bin", "assets/miss-kimsanghyeok-5.bin", "assets/miss-kimsanghyeok-6.bin", "assets/miss-kimsanghyeok-7.bin"], caption: "김상혁" }
 ];
 const MISS_MESSAGES = [
   "꽝! 허남준 미소에 이미 당첨됐어요.",
@@ -118,7 +124,8 @@ function makeTickets(){
   const prizes=PRIZE_STOCK.flatMap(item=>Array.from({length:item.count},()=>({...item})));
   if(prizes.length>TICKET_COUNT) throw new Error(`PRIZE_STOCK has ${prizes.length} prizes for ${TICKET_COUNT} tickets`);
   const missCount=TICKET_COUNT-prizes.length;
-  for(let i=0;i<missCount;i++)prizes.push({rank:"꽝",prize:"허남준 계속 응원!",message:MISS_MESSAGES[i%MISS_MESSAGES.length]});
+  const missVideos=shuffle([...MISS_VIDEOS]);
+  for(let i=0;i<missCount;i++)prizes.push({rank:"꽝",prize:"허남준 계속 응원!",message:MISS_MESSAGES[i%MISS_MESSAGES.length],...(i<missVideos.length?{video:missVideos[i]}:{})});
   return shuffle(prizes).map((item,index)=>({...item,id:index}));
 }
 // The draw resets on every page load; results stay stable until the page is reloaded.
@@ -174,24 +181,38 @@ function openResultOverlay(item,button){
   $("#modalRank").textContent=item.rank==="꽝"?"꽝!":`${item.rank}!`;
   $("#modalPrize").textContent=item.prize;
   $("#modalMessage").textContent=showMessage(item);
-  $("#modalHint").textContent=item.rank==="특별상"?"한 번 더 눌러보세요":"한 번 더 누르면 닫혀요";
+  $("#modalHint").textContent=item.video?"한 번 더 눌러보세요":"한 번 더 누르면 닫혀요";
+  $("#closeResult").setAttribute("aria-label",item.video?"결과를 확인했습니다. 한 번 더 눌러 영상을 보기":"결과를 확인했습니다. 한 번 더 눌러 닫기");
   $("#closeResult").focus();
 }
-function showSpecialVideo(){
+let activeVideoObjectUrl=null;
+async function showSpecialVideo(){
   specialVideoShown=true;$("#closeResult").hidden=true;$("#specialVideoModal").hidden=false;
-  const video=$("#specialVideo");video.currentTime=0;video.play().catch(()=>{});
+  const item=currentOverlayItem;const video=$("#specialVideo");video.pause();
+  if(activeVideoObjectUrl){URL.revokeObjectURL(activeVideoObjectUrl);activeVideoObjectUrl=null;}
+  $("#specialVideoCaption").textContent=item.video.caption;
+  try{
+    if(item.video.sources.length===1)video.src=item.video.sources[0];
+    else{
+      const parts=await Promise.all(item.video.sources.map(async source=>{const response=await fetch(source);if(!response.ok)throw new Error(`Video chunk unavailable: ${source}`);return response.blob();}));
+      if($("#resultOverlay").hidden||currentOverlayItem!==item)return;
+      activeVideoObjectUrl=URL.createObjectURL(new Blob(parts,{type:"video/mp4"}));video.src=activeVideoObjectUrl;
+    }
+    video.load();await video.play();
+  }catch{$("#specialVideoCaption").textContent=`${item.video.caption} · 영상을 불러오지 못했어요.`;}
   $("#closeSpecialVideo").focus();
 }
 function closeResultOverlay(){
   const overlay=$("#resultOverlay");if(overlay.hidden)return;
   const video=$("#specialVideo");video.pause();video.currentTime=0;
+  if(activeVideoObjectUrl){URL.revokeObjectURL(activeVideoObjectUrl);activeVideoObjectUrl=null;}
   $("#specialVideoModal").hidden=true;$("#closeResult").hidden=false;
   overlay.hidden=true;
   if(lastResultButton)lastResultButton.focus();
 }
 $("#closeResult").addEventListener("click",(event)=>{
   event.stopPropagation();
-  if(currentOverlayItem?.rank==="특별상"&&!specialVideoShown){showSpecialVideo();return;}
+  if(currentOverlayItem?.video&&!specialVideoShown){showSpecialVideo();return;}
   closeResultOverlay();
 });
 $("#closeSpecialVideo").addEventListener("click",(event)=>{event.stopPropagation();closeResultOverlay();});
