@@ -53,7 +53,10 @@ main{width:100%;padding:0 12px 28px}
 .ticket.tearing .tear-sheet:before{animation:corner-fold .86s ease-out forwards}
 .ticket.opened .tear-sheet{display:none}
 .status{width:min(100%,860px);margin:12px auto 0;padding:11px 15px;border:1px solid #444;border-radius:10px;background:#262424;color:#fff;text-align:center;font-size:clamp(14px,2.5vw,18px);line-height:1.5}
+.status-main{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 14px}
 .status strong{color:#faff71}
+.music-shortcut{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border:1px solid #faff71;border-radius:999px;color:#faff71;text-decoration:none;font-size:.84em;font-weight:800;line-height:1.25;white-space:nowrap}
+.music-shortcut:hover,.music-shortcut:focus-visible{background:#faff71;color:#312b2a}
 .summary{display:none;margin-top:5px;color:#d8d2d0;font-size:.88em}
 .status.done .summary{display:block}
 .burst-effect{position:absolute;z-index:8;width:0;height:0;pointer-events:none}.burst-ring{position:absolute;left:0;top:0;width:18px;height:18px;border:3px solid #fff6a0;border-radius:50%;transform:translate(-50%,-50%);animation:ring-burst .72s ease-out forwards}.burst-particle{position:absolute;left:0;top:0;display:grid;place-items:center;width:14px;height:14px;color:var(--burst-color);font-size:18px;font-weight:900;text-shadow:0 1px 2px #533a2550;animation:particle-burst .88s cubic-bezier(.16,.72,.2,1) forwards}
@@ -80,7 +83,7 @@ main{width:100%;padding:0 12px 28px}
       <div class="special-video-caption">오광태의 사랑을 드립니다 ❤️</div>
       <button class="special-video-close" id="closeSpecialVideo" type="button">결과판으로 돌아가기</button>
     </section>
-  </div>  <div class="status" id="status" aria-live="polite"><span id="remaining"></span><div class="summary" id="summary"></div></div>
+  </div>  <div class="status" id="status" aria-live="polite"><div class="status-main"><span id="remaining"></span><a class="music-shortcut" href="https://youtu.be/Jb06hw0VY0E?si=LUnHcAnbfwUXjK5k" target="_blank" rel="noopener noreferrer" aria-label="YouTube에서 배경음 열기, 새 탭">🎵 배경음 바로가기 ↗</a></div><div class="summary" id="summary"></div></div>
 </main>
 <script>
 // 실물 당첨 상품 수량에 맞춰 count를 수정하세요. 나머지는 꽝으로 자동 배정합니다.
