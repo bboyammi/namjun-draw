@@ -196,7 +196,7 @@ $("#specialVideoModal").addEventListener("click",(event)=>event.stopPropagation(
 $("#resultOverlay").addEventListener("click",closeResultOverlay);
 function updateProgress(){
   const remaining=state.opened.filter(open=>!open).length;
-  $("#remaining").innerHTML=remaining===0?"오늘의 티켓을 모두 열었어요! 🎉":`남은 티켓 <strong>${remaining}</strong>장 · 한 사람씩 세 장씩 뽑아보세요`;
+  $("#remaining").innerHTML=remaining===0?"오늘의 티켓을 모두 열었어요! 🎉":`남은 티켓 <strong>${remaining}</strong>장 · 6명이 한 사람당 4장씩 뽑아보세요`;
   $("#status").classList.toggle("done",remaining===0);
   if(remaining===0){const wins=state.tickets.filter((item,index)=>state.opened[index]&&item.rank!=="꽝").length;$("#summary").textContent=`전체 24장을 모두 공개했습니다. 당첨 티켓 ${wins}장!`;}
 }
